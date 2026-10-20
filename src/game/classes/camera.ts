@@ -5,6 +5,7 @@ import { staticTexture } from "../init";
 import type { GameObject } from "./GameObject";
 import { movables, worldSize } from "../setup";
 import { player } from "./player";
+import { Light } from "./light";
 
 type RECT = { width: number, height: number };
 
@@ -32,7 +33,6 @@ export class Camera extends Entity {
 	private maskCtx: OffscreenCanvasRenderingContext2D;
 
 	private shanMogh = new Map<number, [Vector2D, number, number, number]>();
-	private anjana = new Map<number, [Vector2D, number, number]>();
 
 	private draw = true;
 
@@ -165,24 +165,6 @@ export class Camera extends Entity {
 		} else {
 			entity.render(this.movementCtx, v1, v2);
 		}
-
-		if (entity instanceof player) {
-			const clr = this.anjana.get(entity.id);
-			if (clr) {
-				// TODO: check any other entity share this box
-				this.maskCtx.clearRect(clr[0].x, clr[0].y, clr[1], clr[2])
-			}
-			const box = entity.superBox()
-			const v1 = subtractVectors(box.v1, this.loc);
-			const v2 = subtractVectors(box.v2, this.loc);
-			const width = v2.x - v1.x;
-			const height = v2.y - v1.y;
-			this.anjana.set(entity.id, [{ x: v1.x - 1, y: v1.y - 1 }, width + 2, height + 2]);
-			this.maskCtx.globalCompositeOperation = "lighter"
-			this.maskCtx.drawImage(entity.shadow.texture, v1.x, v1.y);
-			this.maskCtx.globalCompositeOperation = "source-over";
-
-		}
 		this.draw = true;
 	}
 
@@ -202,12 +184,6 @@ export class Camera extends Entity {
 				this.movementCtx.clearRect(clr[0].x, clr[0].y, clr[1], clr[2]);
 			}
 			this.shanMogh.delete(entityID)
-			this.draw = true;
-		}
-		const anjClr = this.anjana.get(entityID)
-		if (anjClr) {
-			this.maskCtx.clearRect(anjClr[0].x, anjClr[0].y, anjClr[1], anjClr[2])
-			this.anjana.delete(entityID)
 			this.draw = true;
 		}
 	}
@@ -231,6 +207,21 @@ export class Camera extends Entity {
 		const sy = this.loc.y + staticTexture.info.offsetY
 		this.ctx.drawImage(staticTexture, sx, sy, this.cam.width, this.cam.height, 0, 0, this.cam.width, this.cam.height)
 		this.ctx.drawImage(this.movementLayer, 0, 0, this.cam.width, this.cam.height, 0, 0, this.cam.width, this.cam.height);
+
+		this.maskCtx.clearRect(0, 0, this.fogMask.width, this.fogMask.height);
+		this.maskCtx.globalCompositeOperation = "lighter";
+		for (const m of movables) {
+			const light = m instanceof Light ? m : (m as { shadow?: unknown }).shadow;
+			if (!(light instanceof Light)) continue;
+
+			const box = light.boundingBox();
+			const x = box.v1.x - this.loc.x;
+			const y = box.v1.y - this.loc.y;
+			const tex = light.texture;
+			if (x + tex.width < 0 || y + tex.height < 0 || x > this.cam.width || y > this.cam.height) continue;
+			this.maskCtx.drawImage(tex, x, y);
+		}
+		this.maskCtx.globalCompositeOperation = "source-over";
 
 		this.fogCtx.clearRect(0, 0, this.fogLayer.width, this.fogLayer.height);
 		this.fogCtx.globalCompositeOperation = "source-over";

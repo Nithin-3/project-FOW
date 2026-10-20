@@ -34,16 +34,20 @@ export class Light extends Entity {
 
 	render(loc: Vector2D, zIndex: number) {
 		const box = this.worldBox(loc);
+		this._boundingBox = box;
 		const center = { x: this.radius, y: this.radius };
 
 		this.ctx.clearRect(0, 0, this.texture.width, this.texture.height);
 
+		const r = this.radius - 21;
+		const gradient = this.ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, r);
+		gradient.addColorStop(0, "rgba(255,255,255,1)");
+		gradient.addColorStop(0.5, "rgba(255,255,255,0.85)");
+		gradient.addColorStop(1, "rgba(255,255,255,0)");
 		this.ctx.beginPath();
-		this.ctx.filter = "blur(10px)"
-		this.ctx.arc(center.x, center.y, this.radius - 21, 0, Math.PI * 2);
-		this.ctx.fillStyle = "#fff";
+		this.ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
+		this.ctx.fillStyle = gradient;
 		this.ctx.fill();
-		this.ctx.filter = "none"
 
 		this.ctx.globalCompositeOperation = "destination-out";
 		staticQuad.getBB(box).forEach(o => {
