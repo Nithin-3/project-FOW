@@ -35,8 +35,8 @@ document.addEventListener("keyup", (event) => {
 
 let walk: Vector2D[] = []
 
-hud.onclick = async (e) => {
-	if (e.ctrlKey) {
+hud.oncontextmenu = async (e)=>{
+	e.preventDefault();
 		const x = e.offsetX;
 		const y = e.offsetY;
 		const loc = camera.primary.screen2world({ x, y })
@@ -47,19 +47,6 @@ hud.onclick = async (e) => {
 
 		}
 		if (walk.length < 1) return;
-
-
-		// const debugLine = camera.primary.debugLine;
-		// if (debugLine) {
-		// 	let l1 = walk[0];
-		// 	for (let w = 1; w < walk.length; w++) {
-		// 		const l2 = walk[w];
-		// 		debugLine.push({ a: l1, b: l2, t: performance.now() });
-		// 		l1 = l2;
-		// 	}
-		// }
-
-	}
 }
 
 
@@ -98,6 +85,13 @@ hud.onmousemove = (e) => {
 hud.onmouseleave = () => moveCam = { x: 0, y: 0 };
 
 hud.onwheel = (e) => {
+	e.preventDefault();
+	if (e.shiftKey) {
+		const next = Player.shadow.radius + (e.deltaY > 0 ? -10 : 10);
+		Player.shadow.radius = Math.min(150, Math.max(50, next));
+		camera.primary.updateMovement(Player);
+		return;
+	}
 	zoomCamera(e.deltaY > 0 ? 1.1 : 0.9, { x: e.offsetX, y: e.offsetY });
 };
 

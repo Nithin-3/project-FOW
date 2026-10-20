@@ -5,23 +5,27 @@ import { staticQuad } from "../init";
 
 
 export class Light extends Entity {
-	private radius: number;
+	private _radius: number;
 	texture: OffscreenCanvas;
 	ctx: OffscreenCanvasRenderingContext2D;
 	constructor(radius: number) {
 		super()
-		this.radius = radius;
-		const width = radius * 2
+		const width = Math.max(22, radius) * 2
 		this.texture = new OffscreenCanvas(width, width);
 		this.ctx = this.texture.getContext('2d')!;
+		this._radius = width / 2;
 	}
 
-
-	update(radius: number) {
-		this.radius = radius;
-		const width = radius * 2
+	get radius(): number { return this._radius }
+	set radius(value: number) {
+		this._radius = Math.max(22, value);
+		const width = this._radius * 2;
 		this.texture.width = width;
 		this.texture.height = width;
+		this._boundingBox = {
+			v1: { x: Infinity, y: Infinity },
+			v2: { x: -Infinity, y: -Infinity },
+		};
 	}
 
 	worldBox(loc: Vector2D) {
@@ -39,10 +43,10 @@ export class Light extends Entity {
 
 		this.ctx.clearRect(0, 0, this.texture.width, this.texture.height);
 
-		const r = this.radius - 21;
+		const r = this.radius - 11;
 		const gradient = this.ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, r);
 		gradient.addColorStop(0, "rgba(255,255,255,1)");
-		gradient.addColorStop(0.5, "rgba(255,255,255,0.85)");
+		gradient.addColorStop(0.3, "rgba(255,255,255,0.85)");
 		gradient.addColorStop(1, "rgba(255,255,255,0)");
 		this.ctx.beginPath();
 		this.ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
