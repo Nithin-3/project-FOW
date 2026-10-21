@@ -43,10 +43,10 @@ export class Light extends Entity {
 
 		this.ctx.clearRect(0, 0, this.texture.width, this.texture.height);
 
-		const r = this.radius - 11;
+		const r = this.radius - 1;
 		const gradient = this.ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, r);
 		gradient.addColorStop(0, "rgba(255,255,255,1)");
-		gradient.addColorStop(0.3, "rgba(255,255,255,0.85)");
+		gradient.addColorStop(0.5, "rgba(255,255,255,0.85)");
 		gradient.addColorStop(1, "rgba(255,255,255,0)");
 		this.ctx.beginPath();
 		this.ctx.arc(center.x, center.y, r, 0, Math.PI * 2);

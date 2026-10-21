@@ -105,7 +105,7 @@ export class GameObject extends Entity {
 				ctx.lineTo(doors[i + 1].x - this._boundingBox.v1.x, doors[i + 1].y - this._boundingBox.v1.y);
 			}
 
-			ctx.lineWidth = 3
+			ctx.lineWidth = 5
 			ctx.strokeStyle = "#ff0000"
 			ctx.stroke()
 		}

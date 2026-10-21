@@ -54,6 +54,7 @@ export class Camera extends Entity {
 	get height(): number { return this.cam.height }
 
 	get stateChanged(): boolean { return this.draw }
+	set stateChanged(v: boolean) { this.draw = v }
 
 
 	constructor(loc: Vector2D, width: number, height: number) {
@@ -228,9 +229,7 @@ export class Camera extends Entity {
 		this.fogCtx.fillStyle = "rgba(0,0,0,0.8)"
 		this.fogCtx.fillRect(0, 0, this.fogLayer.width, this.fogLayer.height);
 		this.fogCtx.globalCompositeOperation = "destination-out";
-		// this.fogCtx.filter = "blur(10px)";
 		this.fogCtx.drawImage(this.fogMask, 0, 0);
-		// this.fogCtx.filter = "none";
 
 		this.ctx.drawImage(this.fogLayer, 0, 0, this.cam.width, this.cam.height, 0, 0, this.cam.width, this.cam.height);
 

@@ -1,9 +1,10 @@
 import { triangulate } from "./navigationMesh";
 import { vectorLerp } from "./utils";
 import { hud, screenWorld, worldSize, info, staticQuad, triQuad } from "./setup";
-import { draw } from "./noise";
+import "./noise";
 import type { Polygon, Vector2D } from "./types";
 import type { tri } from "./classes/triangle";
+import { cave } from "./cave";
 
 
 const staticTexture = new OffscreenCanvas(info.width, info.height) as OffscreenCanvas & { info: typeof info };
@@ -16,39 +17,57 @@ const worldRect: Polygon = [worldSize.v1, { x: worldSize.v1.x, y: worldSize.v2.y
 const allDoors: Vector2D[] = staticObj.flatMap(o => o.door ?? []);
 triangulate(worldRect, allDoors, triQuad, staticObj.map(o => o.points));
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-	return new Promise((resolve, reject) => {
-		const img = new Image();
-		img.onload = () => resolve(img);
-		img.onerror = reject;
-		img.src = src;
-	});
-}
+// function loadImage(src: string): Promise<HTMLImageElement> {
+// 	return new Promise((resolve, reject) => {
+// 		const img = new Image();
+// 		img.onload = () => resolve(img);
+// 		img.onerror = reject;
+// 		img.src = src;
+// 	});
+// }
+//
+// function repeatTexture(ctx: OffscreenCanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, width: number, height: number,) {
+// 	const tileW = img.width;
+// 	const tileH = img.height;
+// 	let step = 0;
+// 	for (let py = y; py < y + height; py += tileH)
+// 		for (let px = x; px < x + width; px += tileW) {
+// 			ctx.save();
+// 			ctx.strokeStyle = "red"
+// 			ctx.translate(px + tileW / 2, py + tileH / 2);
+// 			// ctx.rotate((step * Math.PI) / 2);
+// 			ctx.drawImage(img, -tileW / 2, -tileH / 2, tileW, tileH);
+// 			// ctx.strokeRect(-tileW / 2, -tileH / 2, tileW, tileH);
+// 			// ctx.moveTo(0, 0);
+// 			// ctx.lineTo(0, -tileH / 2)
+// 			ctx.stroke();
+// 			ctx.restore();
+// 			step++;
+// 		}
+// }
 
-function repeatTexture(ctx: OffscreenCanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, width: number, height: number,) {
-	const tileW = img.width;
-	const tileH = img.height;
-	let step = 0;
-	for (let py = y; py < y + height; py += tileH)
-		for (let px = x; px < x + width; px += tileW) {
-			ctx.save();
-			ctx.strokeStyle = "red"
-			ctx.translate(px + tileW / 2, py + tileH / 2);
-			// ctx.rotate((step * Math.PI) / 2);
-			ctx.drawImage(img, -tileW / 2, -tileH / 2, tileW, tileH);
-			ctx.strokeRect(-tileW / 2, -tileH / 2, tileW, tileH);
-			// ctx.moveTo(0, 0);
-			// ctx.lineTo(0, -tileH / 2)
-			ctx.stroke();
-			ctx.restore();
-			step++;
-		}
-}
+// const grass = await loadImage("Seamless Teal Nebula Starfield.png");
+// repeatTexture(ctx, grass, 0, 0, staticTexture.width, staticTexture.height);
 
-const grass = await loadImage("rockc.png");
-repeatTexture(ctx, grass, 0, 0, staticTexture.width, staticTexture.height);
+let seed = 1.001;
 ctx.translate(info.offsetX, info.offsetY);
+const gridW = 100;
+const gridH = 100;
+ctx.fillStyle = "#ffa300"
+ctx.fillRect(-info.offsetX, -info.offsetY, staticTexture.width, staticTexture.height)
+console.time("bg")
+await cave(ctx, { h: gridH, w: gridW }, -info.offsetX, -info.offsetY, staticTexture.width, staticTexture.height, "#00fa5f", seed)
+console.timeEnd("bg")
 
+
+// setInterval(async () => {
+//
+// 	console.time("bg")
+// 	await cave(ctx, { h: gridH, w: gridW }, -info.offsetX, -info.offsetY, staticTexture.width, staticTexture.height, "#00fa5f", seed)
+// 	console.timeEnd("bg")
+// 	camera.primary.stateChanged = true
+// 	seed += 0.001
+// }, 5000)
 
 for (const o of staticObj) {
 	const { v1, v2 } = o.boundingBox()
@@ -77,16 +96,16 @@ for (const o of staticObj) {
 	}
 }
 
-ctx.beginPath()
-ctx.lineWidth = 20
-ctx.rect(worldSize.v1.x, worldSize.v1.y, info.width, info.height)
-ctx.strokeStyle = "#663399"
-ctx.stroke()
+// ctx.beginPath()
+// ctx.lineWidth = 20
+// ctx.rect(worldSize.v1.x, worldSize.v1.y, info.width, info.height)
+// ctx.strokeStyle = "#663399"
+// ctx.stroke()
 
 
 
 
-draw(ctx)
+// draw(ctx)
 
 
 // ctx.lineWidth = 2;
