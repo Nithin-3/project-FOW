@@ -3,7 +3,7 @@ import { player } from "./classes/player";
 import { browns, camera, movables, staticQuad, worldSize } from "./setup";
 import { drawRandomPolygon } from "./shape/draw";
 import type { Vector2D } from "./types";
-import { distSq } from "./utils";
+import { distSq, multiplyVector } from "./utils";
 
 
 
@@ -50,14 +50,14 @@ const rand = mulberry32(1337);
 
 const totalCircle = 100;
 const GAP = 30;
-const MAX_RADIUS = Infinity;
+const MAX_RADIUS = 340;
 const GRID_N = Math.ceil(Math.sqrt(totalCircle));
 const margin = 200;
 const x0 = worldSize.v1.x + margin, x1 = worldSize.v2.x - margin;
 const y0 = worldSize.v1.y + margin, y1 = worldSize.v2.y - margin;
 const cw = (x1 - x0) / GRID_N, ch = (y1 - y0) / GRID_N;
 
-let placed = 0;
+let placed = 0, poly = 0;
 for (let gy = 0; gy < GRID_N && placed < totalCircle; gy++) {
 	for (let gx = 0; gx < GRID_N && placed < totalCircle; gx++) {
 		const x = x0 + (gx + 0.35 + rand() * 0.3) * cw;
@@ -79,9 +79,11 @@ for (let gy = 0; gy < GRID_N && placed < totalCircle; gy++) {
 
 		const det = getDet(Math.floor(x), Math.floor(y), Math.floor(rad));
 		staticQuad.insert(drawRandomPolygon({ x, y }, det.points, rad, det.bonus, browns[det.bonus + 3] as any));
+		poly++;
 	}
 }
 
+console.log("total polygon", poly);
 
 const spawn = (() => {
 	for (let i = 0; i < 500; i++) {
@@ -96,6 +98,7 @@ const spawn = (() => {
 })();
 const Player = new player(spawn)
 movables.push(Player) // update movables before camera
+movables.push(new player(multiplyVector(spawn, 1.3)))
 
 let cameraWidth = 950
 let targetWidth = 950

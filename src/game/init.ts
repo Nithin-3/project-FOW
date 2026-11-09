@@ -51,8 +51,8 @@ triangulate(worldRect, allDoors, triQuad, staticObj.map(o => o.points));
 
 let seed = 1.001;
 ctx.translate(info.offsetX, info.offsetY);
-const gridW = 100;
-const gridH = 100;
+const gridW = 300;
+const gridH = 300;
 ctx.fillStyle = "#ffa300"
 ctx.fillRect(-info.offsetX, -info.offsetY, staticTexture.width, staticTexture.height)
 console.time("bg")
