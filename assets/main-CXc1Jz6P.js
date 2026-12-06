@@ -4,4 +4,4 @@ import"./modulepreload-polyfill-P2Xu9kJm.js";var e=document.getElementById(`app`
         Play Game
       </button>
     </div>
-  `;let t=document.getElementById(`game-button`);t&&t.addEventListener(`click`,()=>{window.location.href=`/game.html`})}
+  `;let t=document.getElementById(`game-button`);t&&t.addEventListener(`click`,()=>{window.location.href=`/project-FOW/game.html`})}
